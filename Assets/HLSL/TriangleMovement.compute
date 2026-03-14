@@ -1,0 +1,39 @@
+#pragma kernel CSMain
+
+struct TriangleData
+{
+    float3 positionOffset;
+    float3 velocity;
+    float scale;
+    float lifetime;
+    float active;
+};
+
+RWStructuredBuffer<TriangleData> triangleBuffer;
+
+float deltaTime;
+
+[numthreads(64,1,1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    TriangleData tri = triangleBuffer[id.x];
+
+    if (tri.active == 0)
+        return;
+
+    tri.positionOffset += tri.velocity * deltaTime;
+
+    tri.velocity.y -= 9.8 * deltaTime;
+
+    tri.scale -= deltaTime * 0.8f;
+    tri.scale = max(tri.scale, 0);
+
+    tri.lifetime -= deltaTime;
+
+    if (tri.lifetime <= 0)
+    {
+        tri.active = 0;
+    }
+
+    triangleBuffer[id.x] = tri;
+}
